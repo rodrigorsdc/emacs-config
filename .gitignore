@@ -1,0 +1,33 @@
+# Arquivos de Backup e Auto-save
+*~
+\#*\#
+.\#*
+*.bak
+
+# Arquivos compilados (Byte-compiled)
+*.elc
+
+# Cache de Compilação Nativa (Emacs 28+)
+eln-cache/
+
+# Diretório de Pacotes (Melhor deixar o init.el baixar os pacotes em cada máquina)
+elpa/
+
+# Listas de auto-save e histórico de sessões
+auto-save-list/
+history
+recentf
+bookmarks
+places
+.smex-items
+session.*
+
+# Definições de abreviações e customizações locais
+abbrev_defs
+custom.el
+
+# Diretórios de estado de plugins comuns
+url/
+backups/
+semanticdb/
+undo-tree-diff/
