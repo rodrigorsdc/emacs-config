@@ -1,32 +1,42 @@
-;; 1. Limpando a interface e Configurações Básicas
+;;; init.el --- Configuração Portátil do Emacs (Arquivo Único) -*- lexical-binding: t; -*-
+
+;; 1. Otimização de Performance (Inicialização)
+;; Aumenta o limite do Garbage Collector para carregar mais rápido durante o boot
+(setq gc-cons-threshold (* 50 1024 1024))
+(add-hook 'emacs-startup-hook
+          (lambda ()
+            (setq gc-cons-threshold (* 2 1024 1024))))
+
+;; 2. Configurações Básicas de Interface
 (setq inhibit-startup-screen t)
 (tool-bar-mode -1)
 (menu-bar-mode -1)
 (scroll-bar-mode -1)
 (global-display-line-numbers-mode t)
 (setq-default tab-width 4)
-(setq-default cursor-type 'bar)      ; Cursor em barra vertical
-(electric-pair-mode 1)               ; Auto-fechamento de parênteses/aspas
-(show-paren-mode 1)                  ; Destaca o parêntese correspondente
-
-;; Desabilita a janela de Warnings irritante (só mostra se for um Error grave)
+(setq-default cursor-type 'bar)
+(electric-pair-mode 1)
+(show-paren-mode 1)
 (setq warning-minimum-level :error)
 
-;; 2. Configurando o Repositório de Pacotes (MELPA e GNU) e use-package
+;; 3. Gerenciamento de Pacotes (Auto-instalação)
 (require 'package)
 (setq package-archives '(("melpa" . "https://melpa.org/packages/")
                          ("gnu" . "https://elpa.gnu.org/packages/")
                          ("nongnu" . "https://elpa.nongnu.org/packages/")))
 (package-initialize)
 
-;; Atualiza a lista de pacotes local para encontrar as dependências mais novas (como o compat-30)
-(unless package-archive-contents
-  (package-refresh-contents))
+;; Bootstrap: Garante que o 'use-package' esteja instalado na primeira execução em uma máquina nova
+(unless (package-installed-p 'use-package)
+  (message "Nova máquina detectada! Instalando use-package...")
+  (package-refresh-contents)
+  (package-install 'use-package))
 
 (require 'use-package)
-(setq use-package-always-ensure t) ; Sempre baixa o pacote se não estiver instalado
+;; Garante que todos os pacotes definidos com use-package sejam baixados se faltarem
+(setq use-package-always-ensure t)
 
-;; 3. O Stack de Navegação (Fuzzy Finder moderno)
+;; 4. Stack de Navegação (Fuzzy Finder moderno)
 (use-package vertico
   :init (vertico-mode))
 
@@ -37,41 +47,49 @@
   (completion-category-overrides '((file (styles partial-completion)))))
 
 (use-package marginalia
-  :init (marginalia-mode)) ; Adiciona descrições ricas nas buscas
+  :init (marginalia-mode))
 
-;; 4. Autocompletar no código
+;; 5. Autocompletar e Programação
 (use-package corfu
   :custom
-  (corfu-auto t)          ; Autocompletar automático
-  (corfu-quit-no-match t) ; Sai do menu se não houver match
+  (corfu-auto t)
+  (corfu-quit-no-match t)
   :init
   (global-corfu-mode))
 
-;; 5. O melhor cliente Git do mundo
 (use-package magit
   :bind ("C-x g" . magit-status))
 
-;; 6. LSP (Eglot - Nativo no Emacs 29+)
 (use-package eglot
-  :ensure nil ; nil porque já é nativo
+  :ensure nil ; Nativo no Emacs 29+
   :hook ((python-mode . eglot-ensure)
          (js-mode . eglot-ensure)
          (c-mode . eglot-ensure)))
 
-;; 7. Tema Dracula
+;; 6. Aparência (Tema)
 (use-package dracula-theme
-  :ensure t
   :config
   (load-theme 'dracula t))
+
+;; 7. Lógica Condicional por Sistema Operacional
+;; Útil para ajustar fontes ou teclas que mudam entre Linux, Mac e Windows
+(cond
+ ((eq system-type 'darwin) ; macOS
+  (setq mac-command-modifier 'meta)) ; Usa Command como Alt/Meta
+ ((eq system-type 'windows-nt) ; Windows
+  ;; Ajustes para Windows aqui
+  )
+ (t ; Linux e outros
+  ;; Ajustes para Linux aqui
+  ))
+
+;; O Emacs continuará escrevendo as variáveis de Customização abaixo desta linha
 (custom-set-variables
  ;; custom-set-variables was added by Custom.
  ;; If you edit it by hand, you could mess it up, so be careful.
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
- '(custom-safe-themes
-   '("8c7e832be864674c220f9a9361c851917a93f921fedb7717b1b5ece47690c098" default))
- '(package-selected-packages
-   '(doom-themes magit corfu marginalia orderless vertico use-package pkg-info flycheck ess auto-package-update auto-complete)))
+ '(package-selected-packages nil))
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
  ;; If you edit it by hand, you could mess it up, so be careful.
